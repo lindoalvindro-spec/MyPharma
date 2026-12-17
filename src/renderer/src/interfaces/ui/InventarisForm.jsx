@@ -19,7 +19,7 @@ const DEFAULT_CATEGORIES = [
   'Obat Keras'
 ];
 
-const DEFAULT_UNITS = ['Strip', 'Botol', 'Kaplet', 'Box', 'Sachet', 'Tube', 'Pcs'];
+const DEFAULT_UNITS = ['Strip', 'Botol', 'Box', 'Tablet', 'Kaplet', 'Sachet', 'Tube', 'Pcs'];
 
 /**
  * <<boundary>> InventarisForm (UC-03 — Kelola Produk)
@@ -32,6 +32,7 @@ export function InventarisForm({ products, onRefresh, onToast }) {
   const [selected, setSelected] = useState(null);
   const [pendingDelete, setPendingDelete] = useState(null);
 
+  const [productId, setProductId] = useState('');
   const [barcode, setBarcode] = useState('');
   const [namaProduk, setNamaProduk] = useState('');
   const [kategori, setKategori] = useState('Obat Bebas');
@@ -40,6 +41,15 @@ export function InventarisForm({ products, onRefresh, onToast }) {
   const [batasStokMin, setBatasStokMin] = useState('10');
   const [status, setStatus] = useState('Aktif');
   const [error, setError] = useState('');
+
+  const createAutoProductId = () => {
+    const existing = new Set(products.map((p) => p.idProduk));
+    for (let i = 0; i < 20; i += 1) {
+      const candidate = String(100000 + Math.floor(Math.random() * 900000));
+      if (!existing.has(candidate)) return candidate;
+    }
+    return Date.now().toString().slice(-6);
+  };
 
   // Tangkap barcode dari perangkat pemindai USB HID saat form tambah/edit terbuka
   useEffect(() => {
@@ -56,6 +66,7 @@ export function InventarisForm({ products, onRefresh, onToast }) {
   const openAdd = () => {
     setModalMode('add');
     setSelected(null);
+    setProductId(createAutoProductId());
     setBarcode('');
     setNamaProduk('');
     setKategori('Obat Bebas');
@@ -69,6 +80,7 @@ export function InventarisForm({ products, onRefresh, onToast }) {
   const openEdit = (p) => {
     setModalMode('edit');
     setSelected(p);
+    setProductId(p.idProduk);
     setBarcode(p.barcode);
     setNamaProduk(p.namaProduk);
     setKategori(p.kategori);
@@ -87,6 +99,7 @@ export function InventarisForm({ products, onRefresh, onToast }) {
     let res;
     if (modalMode === 'add') {
       res = await window.myPharmaAPI.produk.create({
+        idProduk: productId.trim() || undefined,
         barcode: barcode.trim(),
         namaProduk: namaProduk.trim(),
         kategori: kategori.trim(),
@@ -238,25 +251,49 @@ export function InventarisForm({ products, onRefresh, onToast }) {
 
       {modalMode && (
         <Modal
-          title={modalMode === 'add' ? 'Tambah Produk Baru' : 'Ubah Data Produk'}
+          title={modalMode === 'add' ? 'Tambah Produk Baru' : 'Edit Produk'}
           onClose={() => setModalMode(null)}
         >
           <div className="form-grid">
-            <label className="field">
-              Kode Barcode (Scan / Ketik)
-              <input
-                value={barcode}
-                onChange={(e) => setBarcode(e.target.value)}
-                placeholder="Contoh: 8991234567890"
-              />
+            <label className="field full">
+              ID Produk
+              <div className="id-generator">
+                <input
+                  value={productId}
+                  onChange={(e) => setProductId(e.target.value)}
+                  readOnly={modalMode === 'edit'}
+                  placeholder="Contoh: 583921"
+                />
+                {modalMode === 'add' && (
+                  <button type="button" onClick={() => setProductId(createAutoProductId())}>
+                    Buat Otomatis
+                  </button>
+                )}
+              </div>
             </label>
-            <label className="field">
+            <label className="field full">
               Nama Produk
               <input
                 value={namaProduk}
                 onChange={(e) => setNamaProduk(e.target.value)}
-                placeholder="Contoh: Paracetamol 500mg Strip"
+                placeholder="Nama merek atau produk"
               />
+            </label>
+            <label className="field full">
+              Barcode
+              <div className="id-generator">
+                <input
+                  value={barcode}
+                  onChange={(e) => setBarcode(e.target.value)}
+                  placeholder="Masukkan atau pindai barcode"
+                />
+                <button
+                  type="button"
+                  onClick={() => setError('Arahkan pemindai ke barcode produk')}
+                >
+                  <Icon name="scan" size={15} /> Pindai
+                </button>
+              </div>
             </label>
             <label className="field">
               Kategori
@@ -264,7 +301,7 @@ export function InventarisForm({ products, onRefresh, onToast }) {
                 list="kategori-list"
                 value={kategori}
                 onChange={(e) => setKategori(e.target.value)}
-                placeholder="Pilih atau ketik kategori"
+                placeholder="Ketik kategori produk"
               />
               <datalist id="kategori-list">
                 {allCategories.map((c) => (
@@ -290,30 +327,30 @@ export function InventarisForm({ products, onRefresh, onToast }) {
                   value={hargaJual ? formatNumber(Number(String(hargaJual).replace(/\D/g, ''))) : ''}
                   onChange={(e) => setHargaJual(e.target.value.replace(/\D/g, ''))}
                   inputMode="numeric"
-                  placeholder="5.000"
                 />
               </div>
             </label>
             <label className="field">
-              Batas Stok Minimum
+              <span>
+                Batas Stok Minimum{' '}
+                {modalMode === 'edit' && (
+                  <small className="stock-minimum-note">
+                    Stok saat ini: {selected?.totalStok ?? 0}
+                  </small>
+                )}
+              </span>
               <input
                 type="number"
                 min="0"
                 value={batasStokMin}
                 onChange={(e) => setBatasStokMin(e.target.value)}
+                placeholder="Masukkan stok minimum"
               />
             </label>
-            {modalMode === 'edit' && (
-              <label className="field full">
-                Status Katalog
-                <select value={status} onChange={(e) => setStatus(e.target.value)}>
-                  <option value="Aktif">Aktif</option>
-                  <option value="Nonaktif">Nonaktif</option>
-                </select>
-              </label>
-            )}
             <div className="form-hint full">
-              Catatan UC-03: Kuantitas stok tidak dapat diubah manual dari katalog. Penambahan stok dilakukan lewat menu Pembelian.
+              {modalMode === 'add'
+                ? 'Stok awal 0 — ditambah lewat Pembelian'
+                : 'Stok tidak dapat diubah dari form produk.'}
             </div>
           </div>
 

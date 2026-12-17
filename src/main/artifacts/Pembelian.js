@@ -49,7 +49,7 @@ export class Pembelian extends BaseEntity {
   }
 
   insertRiwayatPembelian(dataFaktur) {
-    const idPembelian = dataFaktur.idPembelian || `PMB-${crypto.randomInt(100000, 999999)}`;
+    const idPembelian = dataFaktur.idPembelian || `BUY-${crypto.randomInt(100000, 999999)}`;
     if (dataFaktur.tanggalPembelian) {
       this.database.run(
         `INSERT INTO pembelian (id_pembelian, no_faktur, supplier, tanggal_pembelian, id_operator)

@@ -126,8 +126,8 @@ export function LaporanPenjualanForm({ onToast }) {
       <section className="card data-card report-preview">
         <div className="report-actions">
           <div>
-            <h3>Pratinjau Dokumen Laporan</h3>
-            <p>Menampilkan transaksi berstatus Selesai (tanpa transaksi Batal/void)</p>
+            <h3>Riwayat Transaksi</h3>
+            <p>Menampilkan transaksi berstatus Selesai (identik dengan dokumen PDF)</p>
           </div>
           <button className="btn secondary" disabled={!hasData || busy} onClick={klikCetak}>
             <Icon name="print" size={17} /> Cetak

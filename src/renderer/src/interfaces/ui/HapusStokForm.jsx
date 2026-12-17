@@ -137,7 +137,7 @@ export function HapusStokForm({ products, currentUser, onRefreshAll, onToast }) 
       </section>
 
       {open && (
-        <Modal title="Form Penghapusan Stok" onClose={() => setOpen(false)}>
+        <Modal title="Form Hapus Stok" onClose={() => setOpen(false)}>
           <div className="form-grid">
             <label className="field full">
               Tanggal Penghapusan

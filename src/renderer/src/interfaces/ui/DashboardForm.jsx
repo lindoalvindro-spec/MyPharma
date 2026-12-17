@@ -171,7 +171,7 @@ export function DashboardForm({ user, products, monitoring, onPage, onOpenMonito
 
   const highest = Math.max(...chartValues, 0);
   const chartMax = (() => {
-    if (highest <= 50) return 50;
+    if (highest <= 100) return 100;
     const mag = 10 ** Math.floor(Math.log10(highest));
     return [1, 2, 5, 10].map((m) => mag * m).find((v) => v >= highest) || mag * 10;
   })();
@@ -199,7 +199,7 @@ export function DashboardForm({ user, products, monitoring, onPage, onOpenMonito
         <Stat
           label="Stok Obat"
           value={String(totalUnitStock)}
-          note={`${availableCount} produk siap jual`}
+          note={`${availableCount} produk tersedia`}
           tone="purple"
         />
         <Stat label="Stok Menipis" value={String(lowCount)} note="Perlu segera ditangani" tone="amber" />
@@ -212,8 +212,8 @@ export function DashboardForm({ user, products, monitoring, onPage, onOpenMonito
               <h3>Grafik Penjualan {chartPeriod}</h3>
               <p>
                 {chartPeriod === 'Harian'
-                  ? 'Kuantitas unit terjual per tanggal bulan ini'
-                  : 'Kuantitas unit terjual per bulan tahun ini'}
+                  ? 'Penjualan per tanggal pada bulan ini'
+                  : 'Penjualan per bulan pada tahun ini'}
               </p>
             </div>
             <div className="segmented compact-segment">
@@ -230,7 +230,7 @@ export function DashboardForm({ user, products, monitoring, onPage, onOpenMonito
           </div>
 
           <div className="dashboard-chart-area">
-            <div className="dashboard-y-axis">
+            <div className="dashboard-y-axis" aria-label={`Rentang sumbu Y 0 sampai ${chartMax}`}>
               <span>{chartMax}</span>
               <span>{Math.round(chartMax * 0.8)}</span>
               <span>{Math.round(chartMax * 0.6)}</span>
@@ -242,7 +242,7 @@ export function DashboardForm({ user, products, monitoring, onPage, onOpenMonito
               {chartValues.map((value, idx) => {
                 const label = chartPeriod === 'Harian' ? String(idx + 1) : MONTH_SHORT[idx];
                 return (
-                  <div key={idx} title={`${label}: ${value} unit terjual`}>
+                  <div key={idx} title={`${label}: ${value} produk terjual`}>
                     <i style={{ height: `${(value / chartMax) * 100}%` }} />
                     <span>{label}</span>
                   </div>
@@ -257,8 +257,9 @@ export function DashboardForm({ user, products, monitoring, onPage, onOpenMonito
               <strong>Sumbu X:</strong> {chartPeriod === 'Harian' ? 'Tanggal pada bulan berjalan' : 'Bulan pada tahun berjalan'}
             </span>
             <span>
-              <strong>Sumbu Y:</strong> Jumlah produk terjual (unit), skala 0–{chartMax}
+              <strong>Sumbu Y:</strong> Jumlah produk terjual (item), skala 0–{chartMax}
             </span>
+            <small>Pilih tampilan Harian atau Bulanan untuk melihat periode lainnya.</small>
           </div>
         </section>
 
@@ -266,7 +267,7 @@ export function DashboardForm({ user, products, monitoring, onPage, onOpenMonito
           <div className="section-title">
             <div>
               <h3>Peringatan Stok</h3>
-              <p>Batch & produk yang perlu segera ditindaklanjuti</p>
+              <p>Produk yang perlu segera diperhatikan</p>
             </div>
           </div>
           {!criticalBatches.length && <p>Tidak ada peringatan stok.</p>}

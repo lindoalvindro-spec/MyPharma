@@ -17,9 +17,9 @@ test('UC-07: Penolakan produk kedaluwarsa (E1 + beep), Pembeli Dokter (A1), FEFO
     // A2: Pencarian manual
     const manualSearch = c.posManager.cariProdukManual('Paracetamol');
     assert.equal(manualSearch.ok, true);
-    assert.ok(manualSearch.data.some((p) => p.idProduk === 'PRD-583921'));
+    assert.ok(manualSearch.data.some((p) => p.idProduk === '583921'));
 
-    // FEFO Multi-Batch test pada Paracetamol 500mg (PRD-583921):
+    // FEFO Multi-Batch test pada Paracetamol 500mg (583921):
     // Seed memiliki BATCH-384521 (exp +540d, sisa 20) dan BATCH-672190 (exp +900d, sisa 22).
     // Beli 25 strip dengan kategori Dokter (A1) -> harus habiskan 20 dari BATCH-384521 lalu 5 dari BATCH-672190!
     const checkout = await c.posManager.finalisasiTransaksi(true, {
@@ -28,7 +28,7 @@ test('UC-07: Penolakan produk kedaluwarsa (E1 + beep), Pembeli Dokter (A1), FEFO
       jenisPembeli: 'Dokter',
       namaMitraMedis: 'dr. Ahmad Sp.PD',
       nominalTunai: 200000,
-      items: [{ idProduk: 'PRD-583921', qty: 25 }]
+      items: [{ idProduk: '583921', qty: 25 }]
     });
 
     assert.equal(checkout.ok, true);
@@ -49,13 +49,30 @@ test('UC-07: Penolakan produk kedaluwarsa (E1 + beep), Pembeli Dokter (A1), FEFO
       idKasir: 'AKN-004',
       jenisPembeli: 'Umum',
       nominalTunai: 20000,
-      items: [{ idProduk: 'PRD-583921', qty: 2 }]
+      items: [{ idProduk: '583921', qty: 2 }]
     });
     c.database.setSimulateWriteError(false);
     assert.equal(failedTrx.ok, false);
     assert.equal(failedTrx.message, 'Transaksi gagal dibukukan');
     assert.equal(c.database.get('SELECT COUNT(*) AS cnt FROM transaksi').cnt, trxBefore);
     assert.equal(c.entities.batchStokEntity.cekSisaUnitBatch('BATCH-672190'), 17);
+
+    // Guard tambahan: barcode tidak terdaftar & akumulasi qty duplikat melebihi stok tersisa (17)
+    const unknownScan = c.posManager.tambahItemKeranjang('0000000000000');
+    assert.equal(unknownScan.ok, false);
+    assert.equal(unknownScan.message, 'Produk tidak ditemukan atau nonaktif');
+
+    const dupItemsOver = await c.posManager.finalisasiTransaksi(false, {
+      idKasir: 'AKN-004',
+      jenisPembeli: 'Umum',
+      nominalTunai: 200000,
+      items: [
+        { idProduk: '583921', qty: 10 },
+        { idProduk: '583921', qty: 10 }
+      ]
+    });
+    assert.equal(dupItemsOver.ok, false);
+    assert.match(dupItemsOver.message, /tidak mencukupi/i);
   } finally {
     c.database.close();
   }

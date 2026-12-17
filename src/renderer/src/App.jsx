@@ -122,7 +122,11 @@ export default function App() {
           onLogout={() => setLogoutModal(true)}
         />
 
-        <main className="page-body">
+        <main
+          className={`page-content ${
+            page === 'pos' || page === 'dashboard' ? 'flush' : ''
+          } ${page === 'pos' ? 'pos-page' : ''}`}
+        >
           {page === 'dashboard' && (
             <DashboardForm
               user={user}
@@ -197,7 +201,7 @@ export default function App() {
             <>
               <PageHead
                 title="Laporan"
-                subtitle="Analisis grafik volume penjualan dan rekapitulasi laporan penjualan periodik"
+                subtitle="Analisis grafik dan dokumen penjualan tersimpan"
               />
               <div className="inventory-tabs report-tabs" role="tablist">
                 {REPORT_TABS.map((tab) => (

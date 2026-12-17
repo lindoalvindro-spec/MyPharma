@@ -54,8 +54,8 @@ test('UC-03: Kelola Produk (tambah, harga <= 0 ditolak, duplikasi barcode E1, ub
     const delNew = c.produkManager.hapusProduk(created.idProduk);
     assert.equal(delNew.ok, true);
 
-    // E2: Produk berstok/berriwayat (PRD-729415 Amoxicillin 500mg) DILARANG dihapus fisik
-    const delBlocked = c.produkManager.hapusProduk('PRD-729415');
+    // E2: Produk berstok/berriwayat (729415 Amoxicillin 500mg) DILARANG dihapus fisik
+    const delBlocked = c.produkManager.hapusProduk('729415');
     assert.equal(delBlocked.ok, false);
     assert.equal(delBlocked.message, 'Produk berstok atau memiliki riwayat transaksi dilarang dihapus');
   } finally {
@@ -73,7 +73,7 @@ test('UC-04: Catat Pembelian (atomik, riwayat A1, duplikasi faktur E1, dan rollb
       idOperator: 'AKN-002',
       items: [
         {
-          idProduk: 'PRD-583921',
+          idProduk: '583921',
           qty: 100,
           hargaBeliSatuan: 3500,
           tanggalKedaluwarsa: '2028-12-31'
@@ -96,7 +96,7 @@ test('UC-04: Catat Pembelian (atomik, riwayat A1, duplikasi faktur E1, dan rollb
       idOperator: 'AKN-002',
       items: [
         {
-          idProduk: 'PRD-583921',
+          idProduk: '583921',
           qty: 10,
           hargaBeliSatuan: 3500,
           tanggalKedaluwarsa: '2028-12-31'
@@ -105,6 +105,15 @@ test('UC-04: Catat Pembelian (atomik, riwayat A1, duplikasi faktur E1, dan rollb
     });
     assert.equal(dup.ok, false);
     assert.equal(dup.message, 'Nomor faktur pembelian duplikat');
+
+    // Validasi tanggal kalender kedaluwarsa tidak sah (mis. 31 Februari)
+    const badDate = c.pembelianManager.prosesPembelian({
+      supplier: 'PT Medika Jaya',
+      noFaktur: 'INV-BAD-DATE-001',
+      idOperator: 'AKN-002',
+      items: [{ idProduk: '583921', qty: 10, hargaBeliSatuan: 3500, tanggalKedaluwarsa: '2026-02-31' }]
+    });
+    assert.equal(badDate.ok, false);
 
     // E2: Simulasi kegagalan integritas DB -> atomic rollback (header faktur tidak tersisa)
     const beforeCount = c.database.get('SELECT COUNT(*) AS cnt FROM pembelian').cnt;
@@ -116,8 +125,8 @@ test('UC-04: Catat Pembelian (atomik, riwayat A1, duplikasi faktur E1, dan rollb
       noFaktur: 'INV-ROLLBACK-001',
       idOperator: 'AKN-002',
       items: [
-        { idProduk: 'PRD-583921', qty: 20, hargaBeliSatuan: 3500, tanggalKedaluwarsa: '2028-10-01' },
-        { idProduk: 'PRD-TIDAK-ADA', qty: 10, hargaBeliSatuan: 3500, tanggalKedaluwarsa: '2028-10-01' }
+        { idProduk: '583921', qty: 20, hargaBeliSatuan: 3500, tanggalKedaluwarsa: '2028-10-01' },
+        { idProduk: '999999', qty: 10, hargaBeliSatuan: 3500, tanggalKedaluwarsa: '2028-10-01' }
       ]
     });
     assert.equal(failed.ok, false);

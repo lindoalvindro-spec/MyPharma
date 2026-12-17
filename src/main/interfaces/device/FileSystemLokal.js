@@ -138,4 +138,80 @@ export class FileSystemLokal extends BaseDevice {
     fs.writeFileSync(filePath, Buffer.from(dokumenPDF));
     return { ok: true, canceled: false, filePath };
   }
+
+  async simpanStrukTransaksi(receiptData, receiptHtml) {
+    if (!receiptData) return { ok: false, message: 'Data struk tidak tersedia.' };
+    const defaultName = `struk-${receiptData.noTransaksi || 'transaksi'}.pdf`;
+    const electron = this.#electronProvider ? this.#electronProvider() : null;
+
+    if (!electron?.dialog) {
+      return { ok: true, canceled: false, filePath: path.join(this.#direktoriDefault, defaultName) };
+    }
+
+    let baseDir = this.#direktoriDefault;
+    if (!fs.existsSync(baseDir)) {
+      baseDir = electron.app?.getPath('documents') || process.cwd();
+    }
+
+    const res = await electron.dialog.showSaveDialog({
+      title: 'Simpan Struk Transaksi',
+      defaultPath: path.join(baseDir, defaultName),
+      filters: [
+        { name: 'Dokumen PDF (.pdf)', extensions: ['pdf'] },
+        { name: 'Teks Struk (.txt)', extensions: ['txt'] }
+      ]
+    });
+
+    if (res.canceled || !res.filePath) {
+      return { ok: false, canceled: true, message: 'Penyimpanan struk dibatalkan.' };
+    }
+
+    const targetPath = res.filePath;
+    if (targetPath.toLowerCase().endsWith('.txt')) {
+      const lines = [
+        'MY PHARMA - APOTEK LINDO FARMA',
+        `No. Transaksi: ${receiptData.noTransaksi}`,
+        `Tanggal: ${receiptData.tglTransaksi} | Kasir: ${receiptData.namaKasir}`,
+        `Pelanggan: ${receiptData.jenisPembeli || 'Umum'} ${receiptData.namaMitraMedis || ''}`.trim(),
+        '----------------------------------------',
+        ...(receiptData.items || []).map(
+          (it) =>
+            `${it.namaProduk} x ${it.qty} — Rp${Number(it.hargaSatuan * it.qty).toLocaleString('id-ID')}`
+        ),
+        '----------------------------------------',
+        `TOTAL   : Rp${Number(receiptData.totalBelanja || 0).toLocaleString('id-ID')}`,
+        `Tunai   : Rp${Number(receiptData.nominalTunai || 0).toLocaleString('id-ID')}`,
+        `Kembali : Rp${Number(receiptData.kembalian || 0).toLocaleString('id-ID')}`
+      ].join('\n');
+      fs.writeFileSync(targetPath, lines, 'utf8');
+      return { ok: true, canceled: false, filePath: targetPath, message: `Struk disimpan ke ${targetPath}` };
+    }
+
+    let buffer;
+    if (electron.BrowserWindow && receiptHtml) {
+      const win = new electron.BrowserWindow({ show: false, width: 340, height: 640 });
+      try {
+        await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(receiptHtml)}`);
+        const pdfBytes = await win.webContents.printToPDF({
+          printBackground: true,
+          margins: { top: 0.2, bottom: 0.2, left: 0.2, right: 0.2 }
+        });
+        buffer = Buffer.from(pdfBytes);
+      } finally {
+        if (!win.isDestroyed()) win.close();
+      }
+    } else {
+      buffer = buildFallbackPdfBuffer({
+        jenisPeriode: 'Struk',
+        periode: receiptData.noTransaksi,
+        totalTransaksi: 1,
+        totalUnit: (receiptData.items || []).reduce((s, it) => s + it.qty, 0),
+        totalOmzet: receiptData.totalBelanja,
+        transactions: []
+      });
+    }
+
+    fs.writeFileSync(targetPath, buffer);
+    return { ok: true, canceled: false, filePath: targetPath, message: `Struk disimpan ke ${targetPath}` };
+  }
 }

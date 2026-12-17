@@ -120,10 +120,10 @@ export function MonitoringStokForm({ monitoring, currentUser, onReload, onRefres
             <tr>
               <th>Nama Produk</th>
               <th>ID Batch</th>
-              <th>Sisa Stok</th>
+              <th>Stok Saat Ini</th>
               <th>Stok Minimum</th>
               <th>Tanggal Kedaluwarsa</th>
-              <th>Sisa Masa Simpan</th>
+              <th>Sisa Waktu</th>
               <th>Status</th>
               <th>Aksi</th>
             </tr>
@@ -143,7 +143,11 @@ export function MonitoringStokForm({ monitoring, currentUser, onReload, onRefres
                 <td>{row.batasStokMin}</td>
                 <td>{formatDate(row.tanggalKedaluwarsa)}</td>
                 <td>
-                  {row.sisaHari <= 0 ? `Lewat ${Math.abs(row.sisaHari)} hari` : `${row.sisaHari} hari lagi`}
+                  {row.sisaHari === 0
+                    ? 'Kedaluwarsa hari ini'
+                    : row.sisaHari < 0
+                      ? `Lewat ${Math.abs(row.sisaHari)} hari`
+                      : `${row.sisaHari} hari lagi`}
                 </td>
                 <td>
                   <Badge tone={badgeTone(row.status)}>{row.status}</Badge>
@@ -189,11 +193,11 @@ export function MonitoringStokForm({ monitoring, currentUser, onReload, onRefres
               <input value={`${quickBatch.sisaStok} ${quickBatch.satuan}`} readOnly />
             </label>
             <label className="field full">
-              Catatan Berita Acara
+              Catatan
               <textarea
                 value={quickNote}
                 onChange={(e) => setQuickNote(e.target.value)}
-                placeholder="Contoh: Pembersihan obat expired rak 2"
+                placeholder="Tambahkan catatan penghapusan"
               />
             </label>
             <div className="form-hint full">
@@ -213,7 +217,7 @@ export function MonitoringStokForm({ monitoring, currentUser, onReload, onRefres
               Batal
             </button>
             <button className="btn danger" onClick={submitQuickRemoval}>
-              Simpan Penghapusan
+              Hapus Stok
             </button>
           </div>
         </Modal>

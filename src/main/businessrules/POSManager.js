@@ -29,14 +29,18 @@ export class POSManager {
   tambahItemKeranjang(barcode) {
     const check = this.#batchStokEntity.verifikasiStokAktifNonExpired(barcode);
     if (!check.eligible) {
+      let message = 'Stok produk habis dan tidak dapat diperjualbelikan';
+      if (!check.product) {
+        message = 'Produk tidak ditemukan atau nonaktif';
+      } else if (check.expired) {
+        message = 'Produk telah kedaluwarsa dan tidak dapat diperjualbelikan';
+      }
       return {
         ok: false,
         beep: true,
         expired: check.expired,
         outOfStock: check.outOfStock,
-        message: check.expired
-          ? 'Produk telah kedaluwarsa dan tidak dapat diperjualbelikan'
-          : 'Stok produk habis dan tidak dapat diperjualbelikan'
+        message
       };
     }
 
@@ -104,23 +108,35 @@ export class POSManager {
       return { ok: false, message: 'Nama mitra medis wajib diisi untuk kategori Dokter / Tenaga Kesehatan.' };
     }
 
+    // Agregasikan item produk yang sama agar validasi stok kumulatif akurat & bebas manipulasi client
+    const aggregated = new Map();
+    for (const item of items) {
+      const key = String(item.idProduk || item.barcode || '').trim();
+      const qty = Number(item.qty);
+      if (!key || !Number.isInteger(qty) || qty <= 0) {
+        return { ok: false, message: 'Kuantitas produk pada keranjang harus bilangan bulat positif.' };
+      }
+      aggregated.set(key, (aggregated.get(key) || 0) + qty);
+    }
+
     // Validasi harga & kelayakan stok dari server-side SQLite (anti-manipulasi client)
     const normalizedItems = [];
     let totalBelanja = 0;
 
-    for (const item of items) {
-      const qty = Number(item.qty);
-      const check = this.#batchStokEntity.verifikasiStokAktifNonExpired(item.idProduk || item.barcode);
+    for (const [key, qty] of aggregated.entries()) {
+      const check = this.#batchStokEntity.verifikasiStokAktifNonExpired(key);
       if (!check.eligible) {
         return {
           ok: false,
           beep: true,
-          message: check.expired
-            ? 'Produk telah kedaluwarsa dan tidak dapat diperjualbelikan'
-            : `Stok ${check.product?.namaProduk || 'produk'} tidak mencukupi.`
+          message: !check.product
+            ? 'Produk tidak ditemukan atau nonaktif'
+            : check.expired
+              ? 'Produk telah kedaluwarsa dan tidak dapat diperjualbelikan'
+              : `Stok ${check.product.namaProduk} tidak mencukupi.`
         };
       }
-      if (!Number.isInteger(qty) || qty <= 0 || qty > check.availableQty) {
+      if (qty > check.availableQty) {
         return {
           ok: false,
           message: `Stok ${check.product.namaProduk} tidak mencukupi (tersedia ${check.availableQty}).`

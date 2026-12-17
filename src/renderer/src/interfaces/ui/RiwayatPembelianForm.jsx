@@ -47,7 +47,7 @@ export function RiwayatPembelianForm({ products, onRefreshAll, onToast }) {
           showStatus={false}
           query={query}
           onQueryChange={setQuery}
-          button="Pembelian Stok"
+          button="Tambah Pembelian"
           onButton={() => setOpenCreate(true)}
         />
 
@@ -58,9 +58,9 @@ export function RiwayatPembelianForm({ products, onRefreshAll, onToast }) {
               <th>Nomor Faktur</th>
               <th>Supplier</th>
               <th>Tanggal</th>
-              <th>Jumlah Batch</th>
+              <th>Jumlah Produk</th>
               <th>Total Pembelian</th>
-              <th>Operator</th>
+              <th>Petugas</th>
               <th>Aksi</th>
             </tr>
           </thead>
@@ -78,7 +78,7 @@ export function RiwayatPembelianForm({ products, onRefreshAll, onToast }) {
                     </td>
                     <td>{p.supplier}</td>
                     <td>{formatDate(p.tanggalPembelian)}</td>
-                    <td>{p.items.length} batch</td>
+                    <td>{p.items.length} produk</td>
                     <td>
                       <b>{money(p.totalNilai)}</b>
                     </td>
@@ -102,12 +102,12 @@ export function RiwayatPembelianForm({ products, onRefreshAll, onToast }) {
                         <div className="purchase-history-details">
                           {p.items.map((detail, idx) => (
                             <div key={detail.idBatch}>
-                              <span>Batch {idx + 1}</span>
+                              <span>Produk {idx + 1}</span>
                               <b>{detail.namaProduk}</b>
                               <small>ID Batch: {detail.idBatch}</small>
                               <small>
-                                Masuk {detail.qtyMasuk} (Sisa {detail.sisaStok}) {detail.satuan} ×{' '}
-                                {money(detail.hargaBeliSatuan)} · Exp {formatDate(detail.tanggalKedaluwarsa)}
+                                {detail.qtyMasuk} {detail.satuan} × {money(detail.hargaBeliSatuan)} · Kedaluwarsa{' '}
+                                {formatDate(detail.tanggalKedaluwarsa)}
                               </small>
                             </div>
                           ))}

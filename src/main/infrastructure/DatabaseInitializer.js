@@ -96,20 +96,20 @@ export class DatabaseInitializer {
 
       // 2. Master Produk (selaras dengan Figma & Skenario PDF)
       const produkSeed = [
-        ['PRD-583921', '899100210101', 'Paracetamol 500mg', 'Analgesik', 'Strip', 6000, 20, 'Aktif'],
-        ['PRD-729415', '899100210102', 'Amoxicillin 500mg', 'Antibiotik', 'Strip', 8000, 10, 'Aktif'],
-        ['PRD-416837', '899100210103', 'Vitamin C 1000mg', 'Vitamin', 'Botol', 12000, 10, 'Aktif'],
-        ['PRD-905271', '899100210104', 'BatukSirup 60ml', 'Batuk & Flu', 'Botol', 15000, 8, 'Aktif'],
-        ['PRD-638204', '899100210105', 'Cefadroxil 500mg', 'Antibiotik', 'Strip', 10000, 20, 'Aktif'],
-        ['PRD-274690', '899100210106', 'Ibuprofen 400mg', 'Analgesik', 'Strip', 7000, 15, 'Aktif'],
-        ['PRD-351782', '899100210107', 'Cetirizine 10mg', 'Antihistamin', 'Strip', 5000, 10, 'Aktif'],
-        ['PRD-847263', '899100210108', 'Omeprazole 20mg', 'Lambung', 'Strip', 9000, 12, 'Aktif'],
-        ['PRD-190534', '899100210109', 'Antasida Doen', 'Lambung', 'Strip', 4500, 10, 'Aktif'],
-        ['PRD-624819', '899100210110', 'Oralit', 'Elektrolit', 'Sachet', 2500, 15, 'Aktif'],
-        ['PRD-472951', '899100210111', 'Betadine 30ml', 'Antiseptik', 'Botol', 16500, 8, 'Aktif'],
-        ['PRD-763408', '899100210112', 'Zinc 20mg', 'Suplemen', 'Strip', 5500, 10, 'Aktif'],
-        ['PRD-218675', '899100210113', 'Dextromethorphan 15mg', 'Batuk & Flu', 'Strip', 7500, 10, 'Aktif'],
-        ['PRD-596142', '899100210114', 'Amlodipine 5mg', 'Hipertensi', 'Strip', 6000, 10, 'Aktif']
+        ['583921', '899100210101', 'Paracetamol 500mg', 'Analgesik', 'Strip', 6000, 20, 'Aktif'],
+        ['729415', '899100210102', 'Amoxicillin 500mg', 'Antibiotik', 'Strip', 8000, 10, 'Aktif'],
+        ['416837', '899100210103', 'Vitamin C 1000mg', 'Vitamin', 'Botol', 12000, 10, 'Aktif'],
+        ['905271', '899100210104', 'BatukSirup 60ml', 'Batuk & Flu', 'Botol', 15000, 8, 'Aktif'],
+        ['638204', '899100210105', 'Cefadroxil 500mg', 'Antibiotik', 'Strip', 10000, 20, 'Aktif'],
+        ['274690', '899100210106', 'Ibuprofen 400mg', 'Analgesik', 'Strip', 7000, 15, 'Aktif'],
+        ['351782', '899100210107', 'Cetirizine 10mg', 'Antihistamin', 'Strip', 5000, 10, 'Aktif'],
+        ['847263', '899100210108', 'Omeprazole 20mg', 'Lambung', 'Strip', 9000, 12, 'Aktif'],
+        ['190534', '899100210109', 'Antasida Doen', 'Lambung', 'Strip', 4500, 10, 'Aktif'],
+        ['624819', '899100210110', 'Oralit', 'Elektrolit', 'Sachet', 2500, 15, 'Aktif'],
+        ['472951', '899100210111', 'Betadine 30ml', 'Antiseptik', 'Botol', 16500, 8, 'Aktif'],
+        ['763408', '899100210112', 'Zinc 20mg', 'Suplemen', 'Strip', 5500, 10, 'Aktif'],
+        ['218675', '899100210113', 'Dextromethorphan 15mg', 'Batuk & Flu', 'Strip', 7500, 10, 'Aktif'],
+        ['596142', '899100210114', 'Amlodipine 5mg', 'Hipertensi', 'Strip', 6000, 10, 'Aktif']
       ];
       for (const row of produkSeed) {
         this.#database.run(
@@ -120,9 +120,9 @@ export class DatabaseInitializer {
 
       // 3. Faktur Pembelian Awal (setiap batch wajib terikat faktur supplier sah — Rule UC-04)
       const pembelianSeed = [
-        ['PMB-902375', `INV-MJ-${compactDate(localISODate(-3))}-001`, 'PT Medika Jaya', localISODate(-3), 'AKN-001'],
-        ['PMB-418206', `INV-SF-${compactDate(localISODate(-8))}-001`, 'Sumber Farma', localISODate(-8), 'AKN-003'],
-        ['PMB-735914', `INV-KS-${compactDate(localISODate(-14))}-001`, 'Kimia Sehat', localISODate(-14), 'AKN-004']
+        ['BUY-902375', `INV-MJ-${compactDate(localISODate(-3))}-001`, 'PT Medika Jaya', localISODate(-3), 'AKN-001'],
+        ['BUY-418206', `INV-SF-${compactDate(localISODate(-8))}-001`, 'Sumber Farma', localISODate(-8), 'AKN-003'],
+        ['BUY-735914', `INV-KS-${compactDate(localISODate(-14))}-001`, 'Kimia Sehat', localISODate(-14), 'AKN-004']
       ];
       for (const row of pembelianSeed) {
         this.#database.run(
@@ -133,21 +133,21 @@ export class DatabaseInitializer {
 
       // 4. Batch Stok (mencakup 4 kondisi UC-05: Aman, Stok Menipis, Hampir Kedaluwarsa <= 90 hari, Kedaluwarsa)
       const batchSeed = [
-        ['BATCH-384521', 'PRD-583921', 'PMB-902375', 25, 20, 3500, localISODate(540)],
-        ['BATCH-672190', 'PRD-583921', 'PMB-902375', 24, 22, 3500, localISODate(900)],
-        ['BATCH-915274', 'PRD-729415', 'PMB-902375', 25, 18, 5200, localISODate(420)],
-        ['BATCH-246803', 'PRD-416837', 'PMB-418206', 28, 24, 8000, localISODate(45)],   // Hampir Kedaluwarsa
-        ['BATCH-730418', 'PRD-905271', 'PMB-418206', 12, 10, 9500, localISODate(-30)],  // Kedaluwarsa
-        ['BATCH-561927', 'PRD-638204', 'PMB-418206', 40, 36, 7200, localISODate(780)],  // Aman
-        ['BATCH-829346', 'PRD-274690', 'PMB-418206', 12, 5, 4300, localISODate(240)],   // Stok Menipis (<=15)
-        ['BATCH-304817', 'PRD-351782', 'PMB-735914', 30, 28, 2800, localISODate(620)],
-        ['BATCH-715029', 'PRD-847263', 'PMB-735914', 35, 32, 5500, localISODate(510)],
-        ['BATCH-428163', 'PRD-190534', 'PMB-735914', 12, 9, 2500, localISODate(365)],   // Stok Menipis (<=10)
-        ['BATCH-892574', 'PRD-624819', 'PMB-735914', 50, 45, 1200, localISODate(700)],
-        ['BATCH-167430', 'PRD-472951', 'PMB-735914', 20, 16, 11000, localISODate(580)],
-        ['BATCH-536208', 'PRD-763408', 'PMB-735914', 25, 21, 3000, localISODate(430)],
-        ['BATCH-640951', 'PRD-218675', 'PMB-735914', 10, 7, 4200, localISODate(70)],    // Hampir Kedaluwarsa & Menipis
-        ['BATCH-981346', 'PRD-596142', 'PMB-735914', 30, 26, 3200, localISODate(490)]
+        ['BATCH-384521', '583921', 'BUY-902375', 25, 20, 3500, localISODate(540)],
+        ['BATCH-672190', '583921', 'BUY-902375', 24, 22, 3500, localISODate(900)],
+        ['BATCH-915274', '729415', 'BUY-902375', 25, 18, 5200, localISODate(420)],
+        ['BATCH-246803', '416837', 'BUY-418206', 28, 24, 8000, localISODate(45)],   // Hampir Kedaluwarsa
+        ['BATCH-730418', '905271', 'BUY-418206', 12, 10, 9500, localISODate(-30)],  // Kedaluwarsa
+        ['BATCH-561927', '638204', 'BUY-418206', 40, 36, 7200, localISODate(780)],  // Aman
+        ['BATCH-829346', '274690', 'BUY-418206', 12, 5, 4300, localISODate(240)],   // Stok Menipis (<=15)
+        ['BATCH-304817', '351782', 'BUY-735914', 30, 28, 2800, localISODate(620)],
+        ['BATCH-715029', '847263', 'BUY-735914', 35, 32, 5500, localISODate(510)],
+        ['BATCH-428163', '190534', 'BUY-735914', 12, 9, 2500, localISODate(365)],   // Stok Menipis (<=10)
+        ['BATCH-892574', '624819', 'BUY-735914', 50, 45, 1200, localISODate(700)],
+        ['BATCH-167430', '472951', 'BUY-735914', 20, 16, 11000, localISODate(580)],
+        ['BATCH-536208', '763408', 'BUY-735914', 25, 21, 3000, localISODate(430)],
+        ['BATCH-640951', '218675', 'BUY-735914', 10, 7, 4200, localISODate(70)],    // Hampir Kedaluwarsa & Menipis
+        ['BATCH-981346', '596142', 'BUY-735914', 30, 26, 3200, localISODate(490)]
       ];
       for (const row of batchSeed) {
         this.#database.run(

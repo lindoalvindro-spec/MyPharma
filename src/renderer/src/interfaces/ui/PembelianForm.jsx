@@ -16,6 +16,9 @@ export function PembelianForm({ open, products, suppliers = [], onClose, onSaved
     tanggalKedaluwarsa: ''
   });
 
+  const generatePurchaseId = () => `BUY-${Math.floor(100000 + Math.random() * 900000)}`;
+
+  const [idPembelian, setIdPembelian] = useState(generatePurchaseId);
   const [noFaktur, setNoFaktur] = useState('');
   const [supplier, setSupplier] = useState('');
   const [items, setItems] = useState(() => [createLine()]);
@@ -29,6 +32,7 @@ export function PembelianForm({ open, products, suppliers = [], onClose, onSaved
   };
 
   const resetAndClose = () => {
+    setIdPembelian(generatePurchaseId());
     setNoFaktur('');
     setSupplier('');
     setItems([createLine()]);
@@ -46,6 +50,7 @@ export function PembelianForm({ open, products, suppliers = [], onClose, onSaved
     setSubmitting(true);
     try {
       const payload = {
+        idPembelian: idPembelian.trim() || undefined,
         noFaktur: noFaktur.trim(),
         supplier: supplier.trim(),
         tanggalPembelian: localISODate(),
@@ -72,12 +77,21 @@ export function PembelianForm({ open, products, suppliers = [], onClose, onSaved
   };
 
   return (
-    <Modal title="Formulir Pembelian Stok" onClose={resetAndClose}>
+    <Modal title="Tambah Pembelian" onClose={resetAndClose}>
       <div className="purchase-form-scroll">
         <div className="form-grid purchase-header-fields">
           <label className="field">
             Tanggal Pembelian
             <input value={formatDate(localISODate())} readOnly />
+          </label>
+          <label className="field">
+            ID Pembelian
+            <div className="id-generator">
+              <input value={idPembelian} readOnly />
+              <button type="button" onClick={() => setIdPembelian(generatePurchaseId())}>
+                ID Otomatis
+              </button>
+            </div>
           </label>
           <label className="field">
             Nomor Faktur
@@ -87,8 +101,8 @@ export function PembelianForm({ open, products, suppliers = [], onClose, onSaved
               placeholder="Contoh: INV-MJ-2026-001"
             />
           </label>
-          <label className="field full">
-            Nama Supplier / Distributor
+          <label className="field">
+            Supplier
             <input
               list="supplier-datalist"
               value={supplier}
@@ -105,8 +119,8 @@ export function PembelianForm({ open, products, suppliers = [], onClose, onSaved
 
         <div className="purchase-detail-heading">
           <div>
-            <b>Detail Batch Barang Masuk</b>
-            <span>Setiap item wajib menyertakan tanggal kedaluwarsa batch.</span>
+            <b>Detail Barang</b>
+            <span>Satu nomor faktur dapat memuat beberapa produk.</span>
           </div>
           <strong>{money(totalNilai)}</strong>
         </div>

@@ -156,7 +156,7 @@ export class Produk extends BaseEntity {
 
   insertProduk(dataProduk, stok = 0, status = 'Aktif') {
     void stok; // Rule UC-03: stok awal master produk selalu 0 (mutasi hanya lewat UC-04/UC-06/UC-07)
-    const idProduk = dataProduk.idProduk || `PRD-${crypto.randomInt(100000, 999999)}`;
+    const idProduk = dataProduk.idProduk || String(crypto.randomInt(100000, 999999));
     this.database.run(
       `INSERT INTO produk (id_produk, barcode, nama_produk, kategori, satuan, harga_jual, batas_stok_min, status)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,

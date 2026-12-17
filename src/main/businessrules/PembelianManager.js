@@ -1,3 +1,10 @@
+function isValidCalendarIsoDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
 /**
  * <<controller>> PembelianManager
  * Mengelola pencatatan faktur pengadaan barang masuk & alokasi batch secara atomik (UC-04).
@@ -43,7 +50,7 @@ export class PembelianManager {
       if (!item.idProduk || !Number.isInteger(qty) || qty <= 0 || !Number.isFinite(harga) || harga <= 0) {
         return { ok: false, message: 'Detail produk, kuantitas (> 0), dan harga beli satuan (> 0) wajib valid.' };
       }
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(tglExp)) {
+      if (!isValidCalendarIsoDate(tglExp)) {
         return { ok: false, message: 'Setiap barang masuk wajib menyertakan tanggal kedaluwarsa yang valid (YYYY-MM-DD).' };
       }
     }

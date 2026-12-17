@@ -1,20 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon.jsx';
 import { PageHead } from '../../components/CommonUI.jsx';
-import { MONTH_NAMES, localISODate } from '../../utils/formatters.js';
+import { MONTH_NAMES } from '../../utils/formatters.js';
 
 /**
  * <<boundary>> GrafikPenjualanForm (UC-08 — Lihat Grafik Penjualan)
- * Menampilkan grafik batang KUANTITAS PRODUK TERJUAL (bukan omzet Rupiah),
- * mendukung agregasi Harian (default), Bulanan (A1), dan Rentang Tanggal (E1).
+ * Mengikuti desain Figma (Tampilan: Harian | Bulanan + filter Bulan & Tahun sebagai rentang periode).
+ * Terhubung ke LaporanManager: ambilRingkasanPenjualanDefault (Basic), kelompokkanPenjualanBulanan (A1),
+ * serta validasiRiwayatTransaksi (E1) saat rentang bulan/tahun terpilih tidak memiliki transaksi.
  */
 export function GrafikPenjualanForm() {
   const now = new Date();
-  const [mode, setMode] = useState('Harian'); // 'Harian' | 'Bulanan' | 'Rentang'
+  const [mode, setMode] = useState('Harian'); // 'Harian' | 'Bulanan'
   const [month, setMonth] = useState(String(now.getMonth() + 1).padStart(2, '0'));
   const [year, setYear] = useState(String(now.getFullYear()));
-  const [tglMulai, setTglMulai] = useState(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`);
-  const [tglSelesai, setTglSelesai] = useState(localISODate());
 
   const [series, setSeries] = useState([]);
   const [emptyMessage, setEmptyMessage] = useState('');
@@ -22,18 +21,25 @@ export function GrafikPenjualanForm() {
   useEffect(() => {
     let active = true;
     async function loadChart() {
-      let res;
-      if (mode === 'Harian') {
-        res = await window.myPharmaAPI.laporan.chartDaily(`${year}-${month}`);
-      } else if (mode === 'Bulanan') {
-        res = await window.myPharmaAPI.laporan.chartMonthly(year);
-      } else {
-        res = await window.myPharmaAPI.laporan.chartRange(tglMulai, tglSelesai);
-      }
+      const days = new Date(Number(year), Number(month), 0).getDate();
+      const tglMulai = mode === 'Harian' ? `${year}-${month}-01` : `${year}-01-01`;
+      const tglSelesai =
+        mode === 'Harian'
+          ? `${year}-${month}-${String(days).padStart(2, '0')}`
+          : `${year}-12-31`;
+
+      const res =
+        mode === 'Harian'
+          ? await window.myPharmaAPI.laporan.chartDaily(`${year}-${month}`)
+          : await window.myPharmaAPI.laporan.chartMonthly(year);
+
       if (!active) return;
       if (res.empty || !res.data?.length) {
+        // UC-08 E1: validasi ketersediaan riwayat transaksi pada rentang Bulan/Tahun terpilih
+        const rangeCheck = await window.myPharmaAPI.laporan.chartRange(tglMulai, tglSelesai);
+        if (!active) return;
         setSeries([]);
-        setEmptyMessage(res.message || 'Tidak ada aktivitas penjualan pada periode ini');
+        setEmptyMessage(rangeCheck?.message || res.message || 'Tidak ada aktivitas penjualan pada periode ini');
       } else {
         setSeries(res.data);
         setEmptyMessage('');
@@ -43,9 +49,9 @@ export function GrafikPenjualanForm() {
     return () => {
       active = false;
     };
-  }, [mode, month, year, tglMulai, tglSelesai]);
+  }, [mode, month, year]);
 
-  // Susun bar berdasarkan mode
+  // Susun bar berdasarkan tampilan Harian / Bulanan
   const seriesMap = new Map(series.map((s) => [s.label, s.qty]));
   let bars = [];
   if (mode === 'Harian') {
@@ -54,47 +60,35 @@ export function GrafikPenjualanForm() {
       const key = `${year}-${month}-${String(i + 1).padStart(2, '0')}`;
       return { key, label: String(i + 1), qty: seriesMap.get(key) || 0, title: `${i + 1} ${MONTH_NAMES[month]} ${year}` };
     });
-  } else if (mode === 'Bulanan') {
+  } else {
     bars = Object.entries(MONTH_NAMES).map(([m, name]) => {
       const key = `${year}-${m}`;
       return { key, label: name.slice(0, 3), qty: seriesMap.get(key) || 0, title: `${name} ${year}` };
     });
-  } else {
-    bars = series.map((s) => ({
-      key: s.label,
-      label: s.label.slice(5),
-      qty: s.qty,
-      title: s.label
-    }));
   }
 
   const hasData = series.length > 0;
   const highest = Math.max(...bars.map((b) => b.qty), 0);
   const maxValue = (() => {
-    if (highest <= 50) return 50;
+    if (highest <= 100) return 100;
     const mag = 10 ** Math.floor(Math.log10(highest));
     return [1, 2, 5, 10].map((m) => mag * m).find((v) => v >= highest) || mag * 10;
   })();
 
-  const rangeLabel =
-    mode === 'Harian'
-      ? `${MONTH_NAMES[month]} ${year}`
-      : mode === 'Bulanan'
-        ? `Tahun ${year}`
-        : `${tglMulai} s.d. ${tglSelesai}`;
+  const rangeLabel = mode === 'Harian' ? `${MONTH_NAMES[month]} ${year}` : `Tahun ${year}`;
 
   return (
     <>
       <PageHead
         title="Grafik Penjualan"
-        subtitle="Diagram batang akumulasi kuantitas produk terjual dari transaksi selesai di SQLite lokal"
+        subtitle="Analisis data transaksi yang tersimpan di aplikasi"
       />
 
       <div className="chart-controls card">
         <div className="chart-period-control">
-          <span>Agregasi</span>
+          <span>Tampilan</span>
           <div className="segmented">
-            {['Harian', 'Bulanan', 'Rentang'].map((item) => (
+            {['Harian', 'Bulanan'].map((item) => (
               <button key={item} className={mode === item ? 'active' : ''} onClick={() => setMode(item)}>
                 {item}
               </button>
@@ -115,40 +109,25 @@ export function GrafikPenjualanForm() {
           </label>
         )}
 
-        {(mode === 'Harian' || mode === 'Bulanan') && (
-          <label className="chart-select-control">
-            Tahun
-            <select value={year} onChange={(e) => setYear(e.target.value)}>
-              {[now.getFullYear(), now.getFullYear() - 1, now.getFullYear() - 2].map((y) => (
-                <option key={y} value={String(y)}>
-                  {y}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-
-        {mode === 'Rentang' && (
-          <>
-            <label className="chart-select-control">
-              Dari Tanggal
-              <input type="date" value={tglMulai} onChange={(e) => setTglMulai(e.target.value)} />
-            </label>
-            <label className="chart-select-control">
-              Sampai Tanggal
-              <input type="date" value={tglSelesai} onChange={(e) => setTglSelesai(e.target.value)} />
-            </label>
-          </>
-        )}
+        <label className="chart-select-control">
+          Tahun
+          <select value={year} onChange={(e) => setYear(e.target.value)}>
+            {[now.getFullYear(), now.getFullYear() - 1, now.getFullYear() - 2].map((y) => (
+              <option key={y} value={String(y)}>
+                {y}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       <section className="card chart-card">
         <div className="section-title">
           <div>
             <h3>
-              Volume Penjualan {mode} — {rangeLabel}
+              Penjualan {mode} — {rangeLabel}
             </h3>
-            <p>Akumulasi jumlah total unit produk terjual (bukan omzet Rupiah)</p>
+            <p>{mode === 'Harian' ? 'Jumlah penjualan per tanggal' : 'Jumlah penjualan per bulan'}</p>
           </div>
         </div>
 
@@ -156,7 +135,7 @@ export function GrafikPenjualanForm() {
           <div className="chart-empty" role="status">
             <Icon name="chart" size={28} />
             <b>{emptyMessage || 'Tidak ada aktivitas penjualan pada periode ini'}</b>
-            <span>Pilih bulan, tahun, atau rentang tanggal alternatif.</span>
+            <span>Pilih bulan atau tahun lain.</span>
           </div>
         ) : (
           <div className="bar-chart">
@@ -170,7 +149,7 @@ export function GrafikPenjualanForm() {
             </div>
             <div className={`bars ${mode === 'Harian' ? 'monthly' : ''}`}>
               {bars.map((bar) => (
-                <div className="bar-col" key={bar.key} title={`${bar.title}: ${bar.qty} unit terjual`}>
+                <div className="bar-col" key={bar.key} title={`${bar.title}: ${bar.qty} produk terjual`}>
                   <div className="bar-value">{bar.qty}</div>
                   <i style={{ height: `${(bar.qty / maxValue) * 100}%` }} />
                   <span>{bar.label}</span>
@@ -180,14 +159,14 @@ export function GrafikPenjualanForm() {
           </div>
         )}
 
-        <p className="chart-note">Hanya transaksi berstatus Selesai yang dihitung; transaksi Batal diabaikan.</p>
+        <p className="chart-note">Hanya transaksi selesai yang dihitung</p>
         <div className="chart-explanation">
           <b>Keterangan Grafik</b>
           <span>
             <strong>Sumbu X:</strong> {mode === 'Bulanan' ? 'Bulan' : 'Tanggal'}
           </span>
           <span>
-            <strong>Sumbu Y:</strong> Total kuantitas produk terjual (Unit)
+            <strong>Sumbu Y:</strong> Jumlah produk terjual (item)
           </span>
         </div>
       </section>

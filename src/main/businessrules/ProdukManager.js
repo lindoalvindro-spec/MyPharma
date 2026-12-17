@@ -22,6 +22,7 @@ export class ProdukManager {
   }
 
   simpanProdukBaru(dataProduk) {
+    const customId = String(dataProduk?.idProduk || '').trim();
     const barcode = String(dataProduk?.barcode || '').trim();
     const namaProduk = String(dataProduk?.namaProduk || '').trim();
     const kategori = String(dataProduk?.kategori || '').trim();
@@ -31,6 +32,10 @@ export class ProdukManager {
 
     if (!barcode || !namaProduk || !kategori || !satuan) {
       return { ok: false, message: 'Barcode, nama produk, kategori, dan satuan wajib diisi.' };
+    }
+
+    if (customId && this.#produkEntity.getProdukById(customId)) {
+      return { ok: false, message: 'ID Produk sudah terdaftar' };
     }
 
     // UC-03 Rule: Harga jual wajib bernilai positif lebih dari nol
@@ -49,7 +54,7 @@ export class ProdukManager {
 
     const idProduk = this.#produkEntity.insertProduk(
       {
-        idProduk: dataProduk.idProduk,
+        idProduk: customId || undefined,
         barcode,
         namaProduk,
         kategori,

@@ -1,20 +1,25 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 
-const mode = process.argv[2] || 'dev';
+const args = process.argv.slice(2);
+if (args.length === 0) {
+  args.push('dev');
+}
+
 const env = { ...process.env };
 delete env.ELECTRON_RUN_AS_NODE;
 
-const bin = path.join(
+const cliPath = path.join(
   process.cwd(),
   'node_modules',
-  '.bin',
-  process.platform === 'win32' ? 'electron-vite.cmd' : 'electron-vite'
+  'electron-vite',
+  'bin',
+  'electron-vite.js'
 );
 
-const child = spawn(bin, [mode], {
+const child = spawn(process.execPath, [cliPath, ...args], {
   stdio: 'inherit',
-  shell: process.platform === 'win32',
+  shell: false,
   env
 });
 

@@ -124,7 +124,7 @@ export function KasirForm({ products, currentUser, onRefreshAll, onToast }) {
   return (
     <div className="pos-layout">
       <div className="pos-workspace">
-        <PageHead title="Kasir / POS" subtitle="Layani transaksi penjualan obat dengan metode FEFO otomatis" />
+        <PageHead title="Kasir / POS" subtitle="Layani transaksi penjualan obat dengan mudah" />
 
         <div className="transaction-meta">
           <span>
@@ -213,7 +213,7 @@ export function KasirForm({ products, currentUser, onRefreshAll, onToast }) {
             <p>{filtered.length} produk ditemukan</p>
           </div>
           <div className="stock-legend">
-            <i /> Stok aktif non-expired
+            <i /> Stok tersedia
           </div>
         </div>
 
@@ -371,9 +371,9 @@ export function KasirForm({ products, currentUser, onRefreshAll, onToast }) {
               setPaymentModal(true);
             }}
           >
-            Bayar <Icon name="chevron" size={18} />
+            Bayar Sekarang <Icon name="chevron" size={18} />
           </button>
-          <small>Pemotongan stok otomatis berdasarkan prinsip FEFO</small>
+          <small>Stok dikeluarkan berdasarkan metode FEFO</small>
         </div>
       </aside>
 
@@ -461,14 +461,14 @@ export function KasirForm({ products, currentUser, onRefreshAll, onToast }) {
       )}
 
       {savedReceipt && (
-        <Modal title="Transaksi Berhasil Dibukukan" onClose={() => setSavedReceipt(null)}>
+        <Modal title="Transaksi Berhasil" onClose={() => setSavedReceipt(null)}>
           <div className="success-mark">
             <Icon name="check" size={30} />
           </div>
           <div className="success-copy">
-            <h3>Pembayaran selesai & stok dipotong FEFO</h3>
+            <h3>Pembayaran berhasil diproses</h3>
             <p>
-              {savedReceipt.noTransaksi} · {savedReceipt.items.reduce((s, it) => s + it.qty, 0)} unit terjual
+              {savedReceipt.noTransaksi} · {savedReceipt.items.reduce((s, it) => s + it.qty, 0)} item
             </p>
           </div>
 
@@ -483,7 +483,7 @@ export function KasirForm({ products, currentUser, onRefreshAll, onToast }) {
               <span>Kasir: {savedReceipt.namaKasir}</span>
             </div>
             <div>
-              Pembeli: {savedReceipt.jenisPembeli} {savedReceipt.namaMitraMedis || ''}
+              Pelanggan: {savedReceipt.jenisPembeli} {savedReceipt.namaMitraMedis || ''}
             </div>
             {savedReceipt.items.map((it) => (
               <div key={it.idProduk}>
@@ -503,7 +503,7 @@ export function KasirForm({ products, currentUser, onRefreshAll, onToast }) {
               <span>{money(savedReceipt.nominalTunai)}</span>
             </div>
             <div>
-              <span>Kembalian</span>
+              <span>Kembali</span>
               <span>{money(savedReceipt.kembalian)}</span>
             </div>
           </div>
@@ -515,7 +515,21 @@ export function KasirForm({ products, currentUser, onRefreshAll, onToast }) {
                 await window.myPharmaAPI.pos.printReceipt(savedReceipt);
               }}
             >
-              <Icon name="print" size={17} /> Cetak Ulang Struk
+              <Icon name="print" size={17} /> Cetak Struk
+            </button>
+            <button
+              className="btn secondary"
+              onClick={async () => {
+                const res = await window.myPharmaAPI.pos.saveReceipt(savedReceipt);
+                if (res && !res.canceled) {
+                  onToast({
+                    tone: res.ok ? 'success' : 'danger',
+                    text: res.message || 'Struk berhasil disimpan di perangkat ini.'
+                  });
+                }
+              }}
+            >
+              <Icon name="download" size={17} /> Simpan Struk
             </button>
             <button className="btn primary" onClick={() => setSavedReceipt(null)}>
               Selesai & Transaksi Baru

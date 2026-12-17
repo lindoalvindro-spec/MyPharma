@@ -40,7 +40,8 @@ const myPharmaAPI = {
     setPartner: (jenisPembeli, namaMitraMedis) =>
       ipcRenderer.invoke('pos:setPartner', { jenisPembeli, namaMitraMedis }),
     checkout: (cetakStruk, payload) => ipcRenderer.invoke('pos:checkout', { cetakStruk, payload }),
-    printReceipt: (receiptData) => ipcRenderer.invoke('pos:printReceipt', receiptData)
+    printReceipt: (receiptData) => ipcRenderer.invoke('pos:printReceipt', receiptData),
+    saveReceipt: (receiptData) => ipcRenderer.invoke('pos:saveReceipt', receiptData)
   },
   laporan: {
     chartDaily: (periodeBulan) => ipcRenderer.invoke('laporan:chartDaily', periodeBulan),
