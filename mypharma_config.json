@@ -1,0 +1,5 @@
+{
+  "ExpiryThreshold": 90,
+  "DBPath": "mypharma_db.sqlite",
+  "PDFDir": "D:\\Dokumen_Apotek"
+}

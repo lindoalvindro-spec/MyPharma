@@ -1,0 +1,2 @@
+-- My Pharma (Apotek Lindo Farma) — Offline Initial Seed Skeleton
+-- TODO: Seed initial Pengelola & Karyawan accounts and sample inventory batches for offline first-run.

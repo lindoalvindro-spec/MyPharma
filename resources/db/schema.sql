@@ -1,0 +1,3 @@
+-- My Pharma (Apotek Lindo Farma) — SQLite 3 DDL Schema Skeleton
+-- TODO: Implement 7 tables (akun, produk, pembelian, batch_stok, transaksi, detail_transaksi, log_penghapusan),
+--       2 immutability triggers on log_penghapusan, and 7 performance indexes per STRUKTUR BASIS DATA (FINAL).pdf.
