@@ -13,6 +13,6 @@ export class Karyawan extends Akun {
   }
 
   getHakAksesMenu() {
-    throw new Error('Not implemented');
+    return ['dashboard', 'pos', 'inventory', 'report'];
   }
 }

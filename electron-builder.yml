@@ -1,0 +1,28 @@
+appId: com.lindofarma.mypharma
+productName: MyPharma
+directories:
+  output: dist
+  buildResources: resources/assets
+files:
+  - out/**/*
+  - resources/db/**/*
+  - resources/public/**/*
+  - package.json
+extraResources:
+  - from: mypharma_config.json
+    to: mypharma_config.json
+  - from: resources/db
+    to: db
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: MyPharma_Installer.exe
+  executableName: MyPharma
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: My Pharma

@@ -1,2 +1,9 @@
--- My Pharma (Apotek Lindo Farma) — Offline Initial Seed Skeleton
--- TODO: Seed initial Pengelola & Karyawan accounts and sample inventory batches for offline first-run.
+-- Referensi data awal My Pharma (Apotek Lindo Farma)
+-- Catatan: Seeding aktual dijalankan secara programatik oleh DatabaseInitializer.seedInitialData()
+--          agar seluruh hash_password akun dienkripsi dengan salt unik (crypto.scryptSync) secara offline.
+--
+-- Akun awal yang disediakan saat first-run:
+-- 1. Pengelola : username "admin" (password: 123456) — Andi Ramadhan
+-- 2. Pengelola : username "hendra_pengelola" (password: AdminPharma123) — Hendra
+-- 3. Karyawan  : username "karyawan" (password: 123456) — Siti Aminah
+-- 4. Karyawan  : username "budi_kasir" (password: KasirPharma123) — Budi Santoso

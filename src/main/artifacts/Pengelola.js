@@ -13,6 +13,6 @@ export class Pengelola extends Karyawan {
   }
 
   getHakAksesMenu() {
-    throw new Error('Not implemented');
+    return [...super.getHakAksesMenu(), 'accounts'];
   }
 }

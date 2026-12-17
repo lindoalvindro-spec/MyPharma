@@ -1,0 +1,30 @@
+{
+  "name": "my-pharma",
+  "version": "1.0.0",
+  "description": "My Pharma — Sistem Informasi POS & Inventaris Farmasi Berbasis Desktop (Apotek Lindo Farma)",
+  "type": "module",
+  "main": "./out/main/index.js",
+  "author": "Kelompok 1 — Apotek Lindo Farma",
+  "scripts": {
+    "dev": "node scripts/run-electron-vite.mjs dev",
+    "build": "electron-vite build",
+    "preview": "node scripts/run-electron-vite.mjs preview",
+    "test": "node --test tests/*.test.js",
+    "dist:win": "electron-vite build && electron-builder --win"
+  },
+  "dependencies": {
+    "@fontsource/nunito-sans": "^5.3.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.1.7"
+  }
+}

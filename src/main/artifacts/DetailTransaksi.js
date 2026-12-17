@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { BaseEntity } from './BaseEntity.js';
 
 /**
@@ -38,10 +39,33 @@ export class DetailTransaksi extends BaseEntity {
   get subtotal() { return this.#subtotal; }
 
   simpanItemTransaksi(items) {
-    throw new Error('Not implemented');
+    for (const item of items) {
+      const idDetail = item.idDetailTransaksi || `DTL-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+      this.database.run(
+        `INSERT INTO detail_transaksi (id_detail_transaksi, id_transaksi, id_batch, qty_terjual, harga_satuan, subtotal)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        idDetail,
+        item.idTransaksi,
+        item.idBatch,
+        Number(item.qtyTerjual),
+        Number(item.hargaSatuan),
+        Number(item.subtotal)
+      );
+    }
+    return true;
   }
 
   getTotalKuantitasTerjualByPeriode(tglMulai, tglSelesai) {
-    throw new Error('Not implemented');
+    const row = this.database.get(
+      `SELECT COALESCE(SUM(dt.qty_terjual), 0) AS total_qty
+       FROM detail_transaksi dt
+       JOIN transaksi t ON t.id_transaksi = dt.id_transaksi
+       WHERE t.status_transaksi = 'Selesai'
+         AND substr(t.tgl_transaksi, 1, 10) >= ?
+         AND substr(t.tgl_transaksi, 1, 10) <= ?`,
+      tglMulai,
+      tglSelesai
+    );
+    return row ? Number(row.total_qty) : 0;
   }
 }

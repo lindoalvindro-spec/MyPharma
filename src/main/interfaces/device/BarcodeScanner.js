@@ -7,6 +7,8 @@ import { BaseDevice } from './BaseDevice.js';
 export class BarcodeScanner extends BaseDevice {
   #portInput;
   #isReady;
+  #lastScanned = '';
+  #listeners = new Set();
 
   constructor({ portInput = 'USB-HID', isReady = true } = {}) {
     super();
@@ -16,12 +18,29 @@ export class BarcodeScanner extends BaseDevice {
 
   get portInput() { return this.#portInput; }
   get isReady() { return this.#isReady; }
+  get lastScanned() { return this.#lastScanned; }
 
-  pindaiBarcodeProduk() {
-    throw new Error('Not implemented');
+  getStatus() {
+    return { portInput: this.#portInput, isReady: this.#isReady };
+  }
+
+  onScan(callback) {
+    this.#listeners.add(callback);
+    return () => this.#listeners.delete(callback);
+  }
+
+  pindaiBarcodeProduk(rawInput = '') {
+    const cleaned = String(rawInput || '').replace(/[\r\n\t]+/g, '').trim();
+    if (!cleaned) return '';
+    this.#lastScanned = cleaned;
+    return cleaned;
   }
 
   kirimKodeBarcode(barcode) {
-    throw new Error('Not implemented');
+    const code = this.pindaiBarcodeProduk(barcode);
+    if (!code) return;
+    for (const listener of this.#listeners) {
+      listener(code);
+    }
   }
 }
