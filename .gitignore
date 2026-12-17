@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build & Packaging outputs
+out/
+dist/
+release/
+
+# Local SQLite database runtime files
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+
+# Logs & Environment
+*.log
+npm-debug.log*
+.env
+.env.local
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
