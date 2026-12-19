@@ -11,8 +11,8 @@ let database = null;
 
 function createMainWindow() {
   const iconPath = app.isPackaged
-    ? path.join(process.resourcesPath, 'app.asar', 'resources', 'public', 'favicon.png')
-    : path.join(process.cwd(), 'resources', 'public', 'favicon.png');
+    ? path.join(process.resourcesPath, 'assets', 'icon.ico')
+    : path.join(process.cwd(), 'resources', 'assets', 'icon.ico');
 
   const mainWindow = new BrowserWindow({
     width: 1440,

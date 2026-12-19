@@ -13,7 +13,10 @@ extraResources:
     to: mypharma_config.json
   - from: resources/db
     to: db
+  - from: resources/assets/icon.ico
+    to: assets/icon.ico
 win:
+  icon: resources/assets/icon.ico
   target:
     - target: nsis
       arch:
@@ -21,6 +24,9 @@ win:
   artifactName: MyPharma_Installer.exe
   executableName: MyPharma
 nsis:
+  installerIcon: resources/assets/icon.ico
+  uninstallerIcon: resources/assets/icon.ico
+  installerHeaderIcon: resources/assets/icon.ico
   oneClick: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
