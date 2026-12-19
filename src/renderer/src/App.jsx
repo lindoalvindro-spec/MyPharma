@@ -122,6 +122,17 @@ export default function App() {
           onLogout={() => setLogoutModal(true)}
         />
 
+        {page === 'dashboard' && (
+          <EarlyWarningDialog
+            alertData={alertDialog}
+            onReview={() => {
+              setAlertDialog(null);
+              openMonitoringStok();
+            }}
+            onClose={() => setAlertDialog(null)}
+          />
+        )}
+
         <main
           className={`page-content ${
             page === 'pos' || page === 'dashboard' ? 'flush' : ''
@@ -231,15 +242,6 @@ export default function App() {
           )}
         </main>
       </div>
-
-      <EarlyWarningDialog
-        alertData={alertDialog}
-        onReview={() => {
-          setAlertDialog(null);
-          openMonitoringStok();
-        }}
-        onClose={() => setAlertDialog(null)}
-      />
 
       {logoutModal && (
         <Modal title="Keluar dari My Pharma?" onClose={() => setLogoutModal(false)}>

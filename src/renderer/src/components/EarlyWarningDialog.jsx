@@ -1,33 +1,32 @@
 import { Icon } from './Icon.jsx';
-import { Modal } from './CommonUI.jsx';
 
 /**
- * UC-05 A1: Dialog Peringatan Dini Stok Kritis Otomatis saat Login.
+ * UC-05 A1: Banner Peringatan Dini Stok Kritis Otomatis di atas Dashboard (selaras desain Figma).
  */
 export function EarlyWarningDialog({ alertData, onReview, onClose }) {
   if (!alertData || !alertData.hasAlert) return null;
 
   return (
-    <Modal title="Peringatan Dini Persediaan" onClose={onClose}>
-      <div className="confirm-icon">
-        <Icon name="bell" size={28} />
+    <div className="expiry-dashboard-toast" role="alert" title={alertData.message}>
+      <span className="alert-icon warning">!</span>
+      <div>
+        <b>Peringatan Inventaris</b>
+        <small>
+          {alertData.lowStockCount} stok menipis · {alertData.nearExpiryCount} hampir kedaluwarsa ·{' '}
+          {alertData.expiredCount} sudah kedaluwarsa
+        </small>
       </div>
-      <div className="confirm-copy">
-        <h3>{alertData.message}</h3>
-        <p>
-          Terdeteksi <b>{alertData.expiredCount} batch kedaluwarsa</b>,{' '}
-          <b>{alertData.nearExpiryCount} batch hampir kedaluwarsa (≤ 90 hari)</b>, dan{' '}
-          <b>{alertData.lowStockCount} batch stok menipis</b> pada database lokal.
-        </p>
-      </div>
-      <div className="modal-actions">
-        <button className="btn secondary" onClick={onClose}>
-          Nanti Saja
-        </button>
-        <button className="btn primary" onClick={onReview}>
-          Tinjau Rincian
-        </button>
-      </div>
-    </Modal>
+      <button type="button" onClick={onReview}>
+        Tinjau Rincian
+      </button>
+      <button
+        type="button"
+        className="toast-close"
+        aria-label="Tutup peringatan"
+        onClick={onClose}
+      >
+        <Icon name="x" size={15} />
+      </button>
+    </div>
   );
 }
