@@ -125,32 +125,6 @@ export function LoginForm({ onLoginSuccess }) {
           <button className="btn primary wide" type="submit" disabled={loading || databaseError}>
             {loading ? 'Memverifikasi…' : 'Masuk'} {!loading && <Icon name="chevron" size={18} />}
           </button>
-
-          <div className="demo-access">
-            <span>Akses login</span>
-            <button
-              type="button"
-              onClick={() => {
-                setUsername('admin');
-                setPassword('123456');
-                setError('');
-              }}
-            >
-              <b>Pengelola</b>
-              <small>admin · 123456</small>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setUsername('karyawan');
-                setPassword('123456');
-                setError('');
-              }}
-            >
-              <b>Karyawan</b>
-              <small>karyawan · 123456</small>
-            </button>
-          </div>
         </form>
       </section>
     </main>
