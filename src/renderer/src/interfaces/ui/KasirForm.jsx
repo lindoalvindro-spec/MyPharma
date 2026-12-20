@@ -15,10 +15,8 @@ export function KasirForm({ products, currentUser, onRefreshAll, onToast }) {
     items: cartItems,
     jenisPembeli,
     namaMitraMedis,
-    cetakStruk,
     setJenisPembeli,
     setNamaMitraMedis,
-    setCetakStruk,
     addOrIncrementItem,
     updateQty,
     removeItem,
@@ -29,7 +27,7 @@ export function KasirForm({ products, currentUser, onRefreshAll, onToast }) {
   const [selectedCategory, setSelectedCategory] = useState('Semua Kategori');
   const [productPage, setProductPage] = useState(1);
   const [paymentModal, setPaymentModal] = useState(false);
-  const [nominalTunai, setNominalTunai] = useState('');
+  const [nominalTunai, setNominalTunai] = useState('0');
   const [paymentError, setPaymentError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [savedReceipt, setSavedReceipt] = useState(null);
@@ -90,7 +88,7 @@ export function KasirForm({ products, currentUser, onRefreshAll, onToast }) {
 
     setSubmitting(true);
     try {
-      const res = await window.myPharmaAPI.pos.checkout(cetakStruk, {
+      const res = await window.myPharmaAPI.pos.checkout(false, {
         jenisPembeli,
         namaMitraMedis: jenisPembeli === 'Umum' ? null : namaMitraMedis.trim(),
         nominalTunai: tunaiNum,
@@ -380,7 +378,8 @@ export function KasirForm({ products, currentUser, onRefreshAll, onToast }) {
                 return;
               }
               setPaymentError('');
-              setNominalTunai(String(totalBelanja));
+              setNominalTunai('0');
+              refreshNextTrxNo();
               setPaymentModal(true);
             }}
           >
@@ -414,8 +413,8 @@ export function KasirForm({ products, currentUser, onRefreshAll, onToast }) {
               <span>Rp</span>
               <input
                 autoFocus
-                value={tunaiNum ? formatNumber(tunaiNum) : ''}
-                onChange={(e) => setNominalTunai(e.target.value.replace(/\D/g, ''))}
+                value={formatNumber(tunaiNum)}
+                onChange={(e) => setNominalTunai(e.target.value.replace(/\D/g, '') || '0')}
                 inputMode="numeric"
               />
             </div>
@@ -425,25 +424,6 @@ export function KasirForm({ products, currentUser, onRefreshAll, onToast }) {
             <span>Kembalian</span>
             <strong>{money(kembalian)}</strong>
           </div>
-
-          <label
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              marginTop: 12,
-              fontSize: 14,
-              cursor: 'pointer'
-            }}
-          >
-            <input
-              type="checkbox"
-              checked={cetakStruk}
-              onChange={(e) => setCetakStruk(e.target.checked)}
-              style={{ width: 16, height: 16 }}
-            />
-            <span>Cetak struk belanja thermal 58mm (opsional, default aktif)</span>
-          </label>
 
           {tunaiNum < totalBelanja && (
             <div className="form-error">

@@ -154,7 +154,7 @@ export function LaporanPenjualanForm({ onToast }) {
                   <th>Tanggal & Waktu</th>
                   <th>Identitas Kasir</th>
                   <th>Pembeli</th>
-                  <th>Jumlah Unit</th>
+                  <th>Jumlah Item</th>
                   <th>Total Pembayaran</th>
                 </tr>
               </thead>
@@ -185,11 +185,11 @@ export function LaporanPenjualanForm({ onToast }) {
                 <b>{preview.totalTransaksi} Transaksi</b>
               </span>
               <span>
-                <small>TOTAL UNIT TERJUAL</small>
-                <b>{preview.totalUnit} Unit</b>
+                <small>TOTAL PRODUK</small>
+                <b>{preview.totalUnit} Item</b>
               </span>
               <span>
-                <small>TOTAL OMZET</small>
+                <small>TOTAL PENDAPATAN</small>
                 <b>{money(preview.totalOmzet)}</b>
               </span>
             </div>

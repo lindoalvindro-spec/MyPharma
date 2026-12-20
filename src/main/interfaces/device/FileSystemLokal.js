@@ -17,11 +17,11 @@ function buildFallbackPdfBuffer(doc) {
   const lines = [
     'MY PHARMA - APOTEK LINDO FARMA',
     `LAPORAN PENJUALAN (${doc.jenisPeriode || 'Periodik'} - ${doc.periode || '-'})`,
-    `Total Transaksi: ${doc.totalTransaksi || 0} | Total Unit: ${doc.totalUnit || 0} | Total Omzet: Rp${Number(doc.totalOmzet || 0).toLocaleString('id-ID')}`,
+    `Total Transaksi: ${doc.totalTransaksi || 0} | Total Produk: ${doc.totalUnit || 0} Item | Total Pendapatan: Rp${Number(doc.totalOmzet || 0).toLocaleString('id-ID')}`,
     '--------------------------------------------------------------------------',
     ...(doc.transactions || []).slice(0, 40).map(
       (t, idx) =>
-        `${idx + 1}. ${t.noTransaksi} | ${t.tglTransaksi} | Kasir: ${t.namaKasir} | ${t.totalQty} unit | Rp${Number(t.totalBelanja).toLocaleString('id-ID')}`
+        `${idx + 1}. ${t.noTransaksi} | ${t.tglTransaksi} | Kasir: ${t.namaKasir} | ${t.totalQty} item | Rp${Number(t.totalBelanja).toLocaleString('id-ID')}`
     )
   ];
 

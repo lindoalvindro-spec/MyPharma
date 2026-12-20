@@ -86,20 +86,6 @@ export function AkunForm({ currentUser, onToast }) {
     await loadAccounts();
   };
 
-  const toggleStatus = async (account) => {
-    const nextStatus = account.status === 'Aktif' ? 'Nonaktif' : 'Aktif';
-    const res = await window.myPharmaAPI.akun.update({
-      idAkun: account.idAkun,
-      status: nextStatus
-    });
-    if (!res.ok) {
-      onToast({ tone: 'danger', text: res.message });
-      return;
-    }
-    onToast({ tone: 'success', text: res.message });
-    await loadAccounts();
-  };
-
   const managerCount = accounts.filter((a) => a.role === 'Pengelola').length;
   const employeeCount = accounts.filter((a) => a.role === 'Karyawan').length;
   const activeCount = accounts.filter((a) => a.status === 'Aktif').length;
@@ -180,13 +166,6 @@ export function AkunForm({ currentUser, onToast }) {
                     </button>
                     <button className="icon-btn" onClick={() => openForm('password', acc)} title="Reset password">
                       <Icon name="key" size={17} />
-                    </button>
-                    <button
-                      className={`icon-btn ${acc.status === 'Nonaktif' ? '' : 'danger-action'}`}
-                      onClick={() => toggleStatus(acc)}
-                      title={acc.status === 'Nonaktif' ? 'Aktifkan akun' : 'Nonaktifkan akun'}
-                    >
-                      <Icon name={acc.status === 'Nonaktif' ? 'publish' : 'unpublish'} size={17} />
                     </button>
                   </div>
                 </td>

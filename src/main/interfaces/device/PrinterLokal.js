@@ -60,8 +60,8 @@ export function buildReportHtml(doc) {
   </div>
   <div class="kpi">
     <div class="kpi-box"><span>Total Transaksi Selesai</span><strong>${doc.totalTransaksi || 0} Transaksi</strong></div>
-    <div class="kpi-box"><span>Total Produk Terjual</span><strong>${doc.totalUnit || 0} Unit</strong></div>
-    <div class="kpi-box"><span>Total Omzet Penjualan</span><strong>${formatMoney(doc.totalOmzet || 0)}</strong></div>
+    <div class="kpi-box"><span>Total Produk</span><strong>${doc.totalUnit || 0} Item</strong></div>
+    <div class="kpi-box"><span>Total Pendapatan</span><strong>${formatMoney(doc.totalOmzet || 0)}</strong></div>
   </div>
   <table>
     <thead>
@@ -71,7 +71,7 @@ export function buildReportHtml(doc) {
         <th>Tanggal & Waktu</th>
         <th>Kasir</th>
         <th>Pembeli</th>
-        <th style="text-align:right">Qty</th>
+        <th style="text-align:right">Jumlah Item</th>
         <th style="text-align:right">Total</th>
       </tr>
     </thead>
