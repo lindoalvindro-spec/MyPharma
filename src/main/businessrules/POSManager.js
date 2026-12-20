@@ -26,6 +26,13 @@ export class POSManager {
     this.#printerThermal = printerThermal;
   }
 
+  ambilNomorTransaksiBerikutnya() {
+    return {
+      ok: true,
+      noTransaksi: this.#transaksiEntity.generateNomorTransaksi()
+    };
+  }
+
   tambahItemKeranjang(barcode) {
     const check = this.#batchStokEntity.verifikasiStokAktifNonExpired(barcode);
     if (!check.eligible) {

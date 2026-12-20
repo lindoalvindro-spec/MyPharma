@@ -140,7 +140,7 @@ export function HapusStokForm({ products, currentUser, onRefreshAll, onToast }) 
         <Modal title="Form Hapus Stok" onClose={() => setOpen(false)}>
           <div className="form-grid">
             <label className="field full">
-              Tanggal Penghapusan
+              Tanggal
               <input value={formatDate(localISODate())} readOnly />
             </label>
             <label className="field full">
@@ -155,43 +155,42 @@ export function HapusStokForm({ products, currentUser, onRefreshAll, onToast }) 
               >
                 {productsWithStock.map((p) => (
                   <option key={p.idProduk} value={p.idProduk}>
-                    {p.namaProduk} (Total {p.totalStok} {p.satuan})
+                    {p.namaProduk} · ID {p.idProduk}
                   </option>
                 ))}
               </select>
             </label>
             <label className="field">
-              Batch Stok Spesifik
+              ID Batch
               <select
                 value={activeBatch?.idBatch || ''}
                 onChange={(e) => setSelectedBatchId(e.target.value)}
               >
                 {availableBatches.map((b) => (
                   <option key={b.idBatch} value={b.idBatch}>
-                    {b.idBatch} · Exp {formatDate(b.tanggalKedaluwarsa)} · Sisa {b.sisaStok}
+                    {b.idBatch} · {formatDate(b.tanggalKedaluwarsa)} · {b.sisaStok}
                   </option>
                 ))}
               </select>
             </label>
             <label className="field">
-              Sisa Saldo Batch Terpilih
+              Jumlah Stok Saat Ini
               <input
-                value={activeBatch ? `${activeBatch.sisaStok} ${activeProduct?.satuan || ''}` : '0'}
+                value={activeProduct ? `${activeProduct.totalStok} ${activeProduct.satuan || ''}` : '0'}
                 readOnly
               />
             </label>
             <label className="field">
-              Kuantitas Pengurangan
+              Jumlah yang Dikurangi
               <input
                 type="number"
                 min="1"
                 value={qtyPengurangan}
                 onChange={(e) => setQtyPengurangan(e.target.value)}
-                placeholder="Masukkan jumlah"
               />
             </label>
             <label className="field">
-              Alasan Mutasi
+              Alasan
               <select value={alasanMutasi} onChange={(e) => setAlasanMutasi(e.target.value)}>
                 <option value="Kedaluwarsa">Kedaluwarsa</option>
                 <option value="Barang Rusak">Barang Rusak</option>
@@ -199,15 +198,16 @@ export function HapusStokForm({ products, currentUser, onRefreshAll, onToast }) 
               </select>
             </label>
             <label className="field full">
-              Catatan Berita Acara
+              Catatan
               <textarea
                 value={catatan}
                 onChange={(e) => setCatatan(e.target.value)}
-                placeholder="Contoh: Pembersihan obat expired rak 2"
+                placeholder="Keterangan tambahan (opsional)"
               />
             </label>
             <div className="form-hint full">
-              Operator penanggung jawab: {currentUser?.namaLengkap} (@{currentUser?.username})
+              ID Produk {activeProduct?.idProduk || '—'} · Tanggal {formatDate(localISODate())} · Petugas{' '}
+              {currentUser?.namaLengkap}
             </div>
           </div>
 

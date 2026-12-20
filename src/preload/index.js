@@ -35,6 +35,7 @@ const myPharmaAPI = {
     removeHistory: () => ipcRenderer.invoke('stok:removeHistory')
   },
   pos: {
+    nextNumber: () => ipcRenderer.invoke('pos:nextNumber'),
     verifyItem: (barcodeOrId) => ipcRenderer.invoke('pos:verifyItem', barcodeOrId),
     search: (keyword) => ipcRenderer.invoke('pos:search', keyword),
     setPartner: (jenisPembeli, namaMitraMedis) =>

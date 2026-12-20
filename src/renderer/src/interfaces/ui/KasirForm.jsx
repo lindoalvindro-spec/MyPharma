@@ -33,6 +33,18 @@ export function KasirForm({ products, currentUser, onRefreshAll, onToast }) {
   const [paymentError, setPaymentError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [savedReceipt, setSavedReceipt] = useState(null);
+  const [nextTrxNo, setNextTrxNo] = useState('');
+
+  const refreshNextTrxNo = async () => {
+    const res = await window.myPharmaAPI.pos.nextNumber();
+    if (res?.ok && res.noTransaksi) {
+      setNextTrxNo(res.noTransaksi);
+    }
+  };
+
+  useEffect(() => {
+    refreshNextTrxNo();
+  }, []);
 
   const totalBelanja = cartItems.reduce((sum, item) => sum + item.hargaJual * item.qty, 0);
   const tunaiNum = Number(String(nominalTunai).replace(/\D/g, ''));
@@ -98,6 +110,7 @@ export function KasirForm({ products, currentUser, onRefreshAll, onToast }) {
       resetCart();
       onToast({ tone: 'success', text: `Transaksi ${res.transaksi.noTransaksi} berhasil dibukukan.` });
       await onRefreshAll();
+      await refreshNextTrxNo();
     } finally {
       setSubmitting(false);
     }
@@ -128,7 +141,7 @@ export function KasirForm({ products, currentUser, onRefreshAll, onToast }) {
 
         <div className="transaction-meta">
           <span>
-            <b>Kasir: {currentUser?.namaLengkap}</b> (@{currentUser?.username})
+            <b>{nextTrxNo || '—'}</b> No. transaksi
           </span>
           <span>
             <Icon name="clock" size={17} /> {formatDate(localISODate())}
@@ -379,6 +392,10 @@ export function KasirForm({ products, currentUser, onRefreshAll, onToast }) {
 
       {paymentModal && (
         <Modal title="Konfirmasi Pembayaran Tunai" onClose={() => setPaymentModal(false)}>
+          <div className="transaction-number">
+            <span>Nomor Transaksi</span>
+            <b>{nextTrxNo || '—'}</b>
+          </div>
           <div className="payment-breakdown">
             <span>Kategori Pembeli</span>
             <b>

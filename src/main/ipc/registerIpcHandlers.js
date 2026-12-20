@@ -85,6 +85,9 @@ export function registerIpcHandlers(ipcMain, managers) {
   ipcMain.handle('stok:removeHistory', () => requireAuth() || stokManager.ambilRiwayatPenghapusan());
 
   // UC-07: POSManager
+  ipcMain.handle('pos:nextNumber', () =>
+    requireAuth() || posManager.ambilNomorTransaksiBerikutnya()
+  );
   ipcMain.handle('pos:verifyItem', (_e, barcodeOrId) =>
     requireAuth() || posManager.tambahItemKeranjang(barcodeOrId)
   );

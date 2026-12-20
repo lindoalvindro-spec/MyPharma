@@ -136,7 +136,10 @@ export function InventarisForm({ products, onRefresh, onToast }) {
       onToast({ tone: 'danger', text: res.message });
       return;
     }
-    onToast({ tone: 'success', text: res.message });
+    onToast({
+      tone: 'success',
+      text: nextStatus === 'Aktif' ? 'Produk kembali aktif' : 'Produk dinonaktifkan'
+    });
     await onRefresh();
   };
 
