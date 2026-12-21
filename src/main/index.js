@@ -10,9 +10,10 @@ const mainDir = path.dirname(fileURLToPath(import.meta.url));
 let database = null;
 
 function createMainWindow() {
+  const iconFile = process.platform === 'darwin' ? 'icon-mac.png' : 'icon.ico';
   const iconPath = app.isPackaged
-    ? path.join(process.resourcesPath, 'assets', 'icon.ico')
-    : path.join(process.cwd(), 'resources', 'assets', 'icon.ico');
+    ? path.join(process.resourcesPath, 'assets', iconFile)
+    : path.join(process.cwd(), 'resources', 'assets', iconFile);
 
   const mainWindow = new BrowserWindow({
     width: 1440,
@@ -48,9 +49,15 @@ export function startApplication() {
       ? path.join(process.resourcesPath, 'db', 'schema.sql')
       : path.join(process.cwd(), 'resources', 'db', 'schema.sql');
 
+    const baseDir = !app.isPackaged
+      ? process.cwd()
+      : process.platform === 'darwin'
+        ? app.getPath('userData')
+        : path.dirname(app.getPath('exe'));
+
     const container = createBackendContainer({
       schemaPath,
-      baseDir: app.isPackaged ? path.dirname(app.getPath('exe')) : process.cwd(),
+      baseDir,
       userDataDir: app.getPath('userData'),
       electronProvider: () => electron
     });

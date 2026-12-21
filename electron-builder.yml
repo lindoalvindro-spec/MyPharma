@@ -15,6 +15,8 @@ extraResources:
     to: db
   - from: resources/assets/icon.ico
     to: assets/icon.ico
+  - from: resources/assets/icon-mac.png
+    to: assets/icon-mac.png
 win:
   icon: resources/assets/icon.ico
   target:
@@ -32,3 +34,15 @@ nsis:
   createDesktopShortcut: true
   createStartMenuShortcut: true
   shortcutName: My Pharma
+mac:
+  icon: resources/assets/icon-mac.png
+  category: public.app-category.business
+  identity: null
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+  artifactName: MyPharma-${version}-macOS-${arch}.dmg
+dmg:
+  title: My Pharma Installer
