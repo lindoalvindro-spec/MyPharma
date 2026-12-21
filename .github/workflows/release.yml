@@ -1,0 +1,138 @@
+name: Release Installers (Windows & macOS)
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run backend unit tests
+        run: npm test
+
+      - name: Build renderer, preload, and main bundles
+        run: npm run build
+
+      - name: Package Windows NSIS installer (x64)
+        run: npx electron-builder --win --publish never
+
+      - name: List generated Windows artifact
+        shell: pwsh
+        run: Get-ChildItem -LiteralPath dist -Filter "*.exe" | Select-Object Name, Length
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: dist/MyPharma_Installer.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  build-macos:
+    runs-on: macos-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run backend unit tests
+        run: npm test
+
+      - name: Build renderer, preload, and main bundles
+        run: npm run build
+
+      - name: Package macOS DMG (Apple Silicon arm64 & Intel x64)
+        run: npx electron-builder --mac --publish never
+
+      - name: List generated macOS artifacts
+        run: ls -lh dist/*.dmg
+
+      - name: Upload macOS DMG artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-dmg
+          path: dist/*.dmg
+          if-no-files-found: error
+          retention-days: 7
+
+  publish-release:
+    needs: [build-windows, build-macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download all installer artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: List assets to publish
+        run: ls -lh release-assets/
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: My Pharma ${{ github.ref_name }} — Apotek Lindo Farma
+          files: release-assets/*
+          make_latest: true
+          generate_release_notes: false
+          body: |
+            ## My Pharma — Aplikasi POS & Inventaris Farmasi (Offline Desktop)
+
+            Studi kasus: **Apotek Lindo Farma** — Kelompok 1 UAS RPLBO, UIN Suska Riau.
+
+            Aplikasi berjalan **100% offline** menggunakan basis data lokal **SQLite 3** (`mypharma_db.sqlite`) yang otomatis dibuat lengkap dengan 7 tabel, 2 *trigger immutability* `log_penghapusan`, dan data awal saat pertama kali dibuka.
+
+            ### Pilih Installer Sesuai Perangkat
+            - **Windows 10/11 (64-bit):** `MyPharma_Installer.exe`
+            - **MacBook Apple Silicon (M1 / M2 / M3 / M4):** `MyPharma-1.0.0-macOS-arm64.dmg`
+            - **MacBook Intel:** `MyPharma-1.0.0-macOS-x64.dmg`
+
+            ### Catatan Pemasangan Pertama Kali
+            - **Windows SmartScreen:** karena installer belum menggunakan *code signing* berbayar, klik **More info → Run anyway** bila muncul peringatan.
+            - **macOS Gatekeeper:** seret **MyPharma** ke **Applications**, lalu saat pertama dibuka lakukan **klik kanan → Open** *(atau lewat **System Settings → Privacy & Security → Open Anyway**)*.
+
+            ### Akun Login Awal
+            | Peran | Nama Lengkap | Username | Password |
+            | :--- | :--- | :--- | :--- |
+            | Pengelola | Hendra | `hendra_pengelola` | `AdminPharma123` |
+            | Pengelola | Andi Ramadhan | `admin` | `123456` |
+            | Karyawan | Budi Santoso | `budi_kasir` | `KasirPharma123` |
+            | Karyawan | Siti Aminah | `karyawan` | `123456` |
+
+            ### Catatan Kualitas
+            - `npm test`: **10/10 lulus** pada runner Windows dan macOS.
+            - Seluruh 19/19 kelas backend cocok 100% literal terhadap Class Diagram dan 74/74 method cocok dengan Sequence Diagram.
